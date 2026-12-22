@@ -26,7 +26,9 @@ h2{font-weight:600;font-size:22px;line-height:1.25;letter-spacing:-.015em}
 h3{font-weight:600;font-size:17px}
 .mut{color:var(--mut)}.sm{font-size:15px}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-header{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1040px;margin:auto;padding:22px 20px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1040px;margin:auto;padding:14px 20px;position:sticky;top:0;z-index:8}
+header::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);background:var(--bg);border-bottom:1px solid transparent;transition:border-color .2s}header.down::before{border-color:var(--line)}
+html{scroll-padding-top:92px}
 .logo{display:block;width:165px;height:auto;color:var(--ink)}
 footer .logo{width:210px;margin:0 auto 22px}
 nav,.seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card);border-radius:9px;padding:4px;box-shadow:var(--sh)}
@@ -128,7 +130,7 @@ main>section:not([hidden])>*,.step:not([hidden]),.rise{animation:up .55s var(--e
 main>section>:nth-child(2){animation-delay:.07s}main>section>:nth-child(n+3){animation-delay:.14s}
 .rise{animation-delay:calc(var(--i,0)*80ms)}
 @media(max-width:680px){
-header{padding:14px 16px 6px}.set .seg button{min-height:40px}#theme{width:48px;height:48px}
+header{padding:10px 16px}.set .seg button{min-height:40px}#theme{width:48px;height:48px}
 nav{position:fixed;left:12px;right:12px;bottom:12px;z-index:8;border-radius:12px;box-shadow:0 8px 32px #00000022,0 0 0 1px var(--line)}
 nav a{flex-direction:column;gap:2px;font-size:13px;min-height:54px;padding:0 4px}nav a .n{position:absolute;top:3px;left:calc(50% + 10px)}
 nav .pill{border-radius:9px}
@@ -448,6 +450,7 @@ $('lang').onclick=e=>{
   const l=e.target.dataset.l;if(!l||l===L)return;L=l;pref('til',l);
   words();shut();hint(hinted);if($('res').innerHTML)draw();$('toast').hidden=true;lists();fit();
 };
+const down=()=>document.querySelector('header').classList.toggle('down',scrollY>4);addEventListener('scroll',down,{passive:true});down();
 addEventListener('hashchange',route);addEventListener('resize',fit);document.fonts?.ready.then(fit);
 const F=['sn','sd','sy','sc','an','ad','ar','af','at','ak','ac',...REASONS.map((_,i)=>'w'+i),...AGAIN.map((_,i)=>'h'+i)];
 const box=e=>/checkbox|radio/.test(e.type);
