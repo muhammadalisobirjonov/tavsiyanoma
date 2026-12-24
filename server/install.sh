@@ -7,8 +7,12 @@ REPO=https://github.com/muhammadalisobirjonov/tavsiyanoma
 [ "$(id -u)" = 0 ] || { echo "root sifatida ishga tushiring"; exit 1; }
 [[ "$DOMAIN" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9-]+)+$ ]] || { echo "Domenni yozing: bash install.sh domen.uz"; exit 1; }
 
+# 80/443 portni boshqa dastur egallagan bo'lsa, unga tegmasdan to'xtaymiz
+BUSY=$(ss -Hltnp '( sport = :80 or sport = :443 )' | grep -v '"caddy"' || true)
+[ -z "$BUSY" ] || { echo "80 yoki 443 port band, hech narsa o'zgartirilmadi:"; echo "$BUSY"; exit 1; }
+
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -q; apt-get install -yq caddy git curl xz-utils ufw
+apt-get -o DPkg::Lock::Timeout=300 update -q; apt-get -o DPkg::Lock::Timeout=300 install -yq caddy git curl xz-utils ufw
 
 case "$(uname -m)" in x86_64) A=x64;; aarch64) A=arm64;; *) echo "Protsessor mos emas"; exit 1;; esac
 if [ "$(/opt/node/bin/node -v 2>/dev/null || true)" != "$NODE" ]; then
@@ -65,7 +69,9 @@ WantedBy=timers.target
 U
 printf '%s {\n\tencode gzip\n\treverse_proxy 127.0.0.1:8080\n}\n' "$DOMAIN" > /etc/caddy/Caddyfile
 
-ufw allow OpenSSH >/dev/null; ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null; ufw --force enable >/dev/null
+# SSH boshqa portda bo'lishi mumkin: ishlab turgan portlarning hammasini ochiq qoldiramiz
+for p in 22 $(sshd -T 2>/dev/null | awk '$1=="port"{print $2}') $(ss -Hltnp | awk '/"sshd"/{sub(/.*:/,"",$4);print $4}') $(set -- ${SSH_CONNECTION:-}; echo "${4:-}"); do ufw allow "$p/tcp" >/dev/null; done
+ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null; ufw --force enable >/dev/null
 systemctl daemon-reload; systemctl enable -q horeca horeca-zaxira.timer caddy
 systemctl restart horeca horeca-zaxira.timer caddy; sleep 2; systemctl is-active horeca caddy
 
