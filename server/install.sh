@@ -67,7 +67,7 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 U
-printf '%s {\n\tencode gzip\n\treverse_proxy 127.0.0.1:8080\n}\n' "$DOMAIN" > /etc/caddy/Caddyfile
+printf '%s {\n\tencode gzip\n\treverse_proxy 127.0.0.1:8080\n}\nwww.%s {\n\tredir https://%s{uri} permanent\n}\n' "$DOMAIN" "$DOMAIN" "$DOMAIN" > /etc/caddy/Caddyfile
 
 # SSH boshqa portda bo'lishi mumkin: ishlab turgan portlarning hammasini ochiq qoldiramiz
 for p in 22 $(sshd -T 2>/dev/null | awk '$1=="port"{print $2}') $(ss -Hltnp | awk '/"sshd"/{sub(/.*:/,"",$4);print $4}') $(set -- ${SSH_CONNECTION:-}; echo "${4:-}"); do ufw allow "$p/tcp" >/dev/null; done
